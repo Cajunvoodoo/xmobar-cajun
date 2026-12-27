@@ -7,77 +7,27 @@ license:            GPL-3
 build-type:         Simple
 cabal-version:      >=1.10
 extra-source-files: readme.md
+data-files:         icons/dark/*.xpm
 
 library
   hs-source-dirs:   lib
   exposed-modules:
-    Bottom
     Config
     Monitors
     Notifications
 
+  other-modules:    Paths_xmobar_cajun
   build-depends:
-      aeson
-    , async         >=2.2.0
-    , base          >=4.7   && <5
-    , bytestring
+      base        >=4.7 && <5
     , containers
     , dbus
-    , hinotify
-    , http-conduit
-    , stm           >=2.5
-    , text
+    , stm         >=2.5
     , xmobar
 
-  -- other-modules: Paths_xmobar_config
   default-language: Haskell2010
 
 executable xmobar-single
   main-is:          Single.hs
-  hs-source-dirs:   src
-  ghc-options:      -rtsopts -with-rtsopts=-V0 -threaded
-  build-depends:
-      base
-    , xmobar
-    , xmobar-cajun
-
-  default-language: Haskell2010
-
-executable xmobar-emacs
-  main-is:          Emacs.hs
-  hs-source-dirs:   src
-  ghc-options:      -rtsopts -with-rtsopts=-V0 -threaded
-  build-depends:
-      base
-    , xmobar
-    , xmobar-cajun
-
-  default-language: Haskell2010
-
-executable xmobar-top
-  main-is:          Top.hs
-  hs-source-dirs:   src
-  ghc-options:      -rtsopts -with-rtsopts=-V0 -threaded
-  build-depends:
-      base
-    , xmobar
-    , xmobar-cajun
-
-  default-language: Haskell2010
-
-executable xmobar-sway
-  main-is:          Sway.hs
-  hs-source-dirs:   src
-  ghc-options:      -rtsopts -with-rtsopts=-V0 -threaded
-  build-depends:
-      base
-    , xmobar
-    , xmobar-cajun
-
-  default-language: Haskell2010
-
-executable xmobar-test
-  main-is:          Test.hs
   hs-source-dirs:   src
   ghc-options:      -rtsopts -with-rtsopts=-V0 -threaded
   build-depends:

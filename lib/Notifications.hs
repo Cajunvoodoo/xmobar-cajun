@@ -1,46 +1,44 @@
-{-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE InstanceSigs #-}
+{-# LANGUAGE OverloadedStrings #-}
 
 module Notifications (Notifications (..)) where
 
 import Control.Concurrent (forkIO, threadDelay)
 import Control.Concurrent.STM
 import Control.Monad (forM_, unless, void, when)
+import DBus
+import DBus.Client
 import Data.Char (toLower)
 import Data.Int (Int32)
 import Data.List (isInfixOf)
-import qualified Data.Map.Strict as Map
 import Data.Word (Word32, Word8)
 import System.IO (hPutStrLn, stderr)
-
-import DBus
-import DBus.Client
-
-import Config (Font (..), fc, fnt)
 import Xmobar (Exec (..))
 
+import qualified Data.Map.Strict as Map
+
+import Config (Font (..), fc, fnt)
+
 data Notifications = Notifications
-    { -- | The color to flash in the foreground.
-      nFlashFg :: String
-      -- | The color to flash in the background.
-    , nFlashBg :: String
-    }
+  { nFlashFg :: String
+  -- ^ The color to flash in the foreground.
+  , nFlashBg :: String
+  -- ^ The color to flash in the background.
+  }
   deriving (Read, Show)
 
 data Notif = Notif
-  {
-    -- | The name of the app.
-    nApp :: String
-    -- | Notification summary.
+  { nApp :: String
+  -- ^ The name of the app.
   , nSummary :: String
-  -- | The image to use.
+  -- ^ Notification summary.
   , nStamp :: Int
+  -- ^ The image to use.
   }
 
 data State = State
-  {
-    -- | Mapping of notification id to Notif.
-    sNotifs :: Map.Map Word32 Notif
+  { sNotifs :: Map.Map Word32 Notif
+  -- ^ Mapping of notification id to Notif.
   , sNextId :: Word32
   , sStamp :: Int
   , sFlash :: Bool
@@ -69,7 +67,8 @@ instance Exec Notifications where
                 , autoMethod "GetServerInformation" serverInfo
                 ]
             }
-      else hPutStrLn stderr "xmobar notifications: another notification server is running"
+      else
+        hPutStrLn stderr "xmobar notifications: another notification server is running"
     renderLoop cfg st cb
 
 objPath :: ObjectPath
@@ -159,7 +158,8 @@ renderLoop cfg st cb = go Nothing
 render :: Notifications -> State -> String
 render cfg s = case Map.lookupMax (sNotifs s) of
   Nothing -> ""
-  Just (i, n) -> dismiss i (highlight (glyph (nApp n) ++ " " ++ show count ++ " " ++ label n))
+  Just (i, n) ->
+    dismiss i (highlight (glyph (nApp n) ++ " " ++ show count ++ " " ++ label n))
  where
   count = Map.size (sNotifs s)
   highlight t
@@ -178,7 +178,10 @@ render cfg s = case Map.lookupMax (sNotifs s) of
 glyph :: String -> String
 glyph app = uncurry fnt (maybe (FontAwesome, "\xf0f3") snd (lookupApp glyphs))
  where
-  lookupApp = foldr (\g acc -> if fst g `isInfixOf` map toLower app then Just g else acc) Nothing
+  lookupApp =
+    foldr
+      (\g acc -> if fst g `isInfixOf` map toLower app then Just g else acc)
+      Nothing
   glyphs =
     [ ("firefox", (FontAwesome, "\xf269"))
     , ("chrom", (FontAwesome, "\xf268"))

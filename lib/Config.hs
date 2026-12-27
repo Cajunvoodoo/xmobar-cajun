@@ -1,45 +1,30 @@
 module Config
   ( Palette (..)
-  , baseConfig
   , palette
-  , (<~>)
-  , (>~<)
-  , mkArgs
-  , defaultHeight
+  , baseConfig
   , Font (..)
-  , fontIndex
-  , fc
-  , fn
   , fnt
-  , fni
+  , fc
+  , (<~>)
+  , mkArgs
   )
 where
 
-import System.Environment (lookupEnv)
-
 import Xmobar
 
-defaultHeight :: Int
-defaultHeight = 24
+import Paths_xmobar_cajun (getDataDir)
 
 data Palette = Palette
   { pNormal :: String
   , pLow :: String
   , pHigh :: String
-  , pDim :: String
   , pFont :: String
   , pBorder :: String
   , pForeground :: String
   , pBackground :: String
   , pAlpha :: Int
   , pIconRoot :: String
-  , pIsLight :: Bool
-  , pWm :: Maybe String
   }
-
-fc color thing = "<fc=" ++ color ++ ">" ++ thing ++ "</fc>"
-fn n thing = "<fn=" ++ show n ++ ">" ++ thing ++ "</fn>"
-fni = fn 6
 
 data Font = FontAwesome | WeatherIcons | FontAwesomeBrands
   deriving (Show, Eq, Enum, Bounded)
@@ -49,69 +34,33 @@ fontName FontAwesome = "FontAwesome 9"
 fontName WeatherIcons = "Weather Icons 10"
 fontName FontAwesomeBrands = "Font Awesome 7 Brands 9"
 
-fontIndex :: Font -> Int
-fontIndex f = fromEnum f + 1
-
 fnt :: Font -> String -> String
-fnt = fn . fontIndex
+fnt f thing = "<fn=" ++ show (fromEnum f + 1) ++ ">" ++ thing ++ "</fn>"
 
-lightTheme :: IO Bool
-lightTheme = fmap (== Just "light") (lookupEnv "JAO_COLOR_SCHEME")
+fc :: String -> String -> String
+fc color thing = "<fc=" ++ color ++ ">" ++ thing ++ "</fc>"
 
-icons k = "/home/jao/.config/xmobar/icons/" ++ k
-
-lightPalette :: Palette
-lightPalette =
-  Palette
-    { pNormal = "#000000"
-    , pLow = "#4d4d4d"
-    , pHigh = "#a0522d"
-    , pDim = "#999999"
-    , pFont = "xft:DejaVu Sans Mono-8"
-    , pBorder = "#cccccc"
-    , pForeground = "#000000"
-    , pBackground = "#ffffff"
-    , pAlpha = 229
-    , pIconRoot = icons "light"
-    , pIsLight = True
-    , pWm = Nothing
-    }
-
+zenburnRed :: String
 zenburnRed = "#CC9393"
 
--- zenburnBack = "#2B2B2B"
-zenburnBack = "#1f1f1f"
-zenburnBackLight = "#383838"
-zenburnFg = "#989890" -- "#DCDCCC"
-zenburnYl = "#F0DFAF"
-zenburnGreen = "#7F9F7F"
-doomBack = "#22242b"
-pitchBlack = "#000000"
-
-darkPalette :: Palette
-darkPalette =
-  Palette
-    { pNormal = zenburnFg
-    , pLow = "darkseagreen4" -- zenburnGreen
-    , pHigh = zenburnRed
-    -- , pFont = "xft:DejaVu Sans Mono-8"
-    , pFont = "xft:TX-02-8"
-    , pDim = "#7f7f7f"
-    , pBorder = "#000000" -- zenburnBackLight
-    , pForeground = zenburnFg
-    , pBackground = pitchBlack  -- doomBack -- zenburnBack
-    , pAlpha = 255
-    , pIconRoot = icons "dark"
-    , pIsLight = False
-    , pWm = Nothing
-    }
+zenburnFg :: String
+zenburnFg = "#989890"
 
 palette :: IO Palette
 palette = do
-  -- light <- lightTheme
-  wm <- lookupEnv "wm"
-  -- let p = if light then lightPalette else darkPalette
-  return $ darkPalette {pWm = wm}
+  dataDir <- getDataDir
+  pure
+    Palette
+      { pNormal = zenburnFg
+      , pLow = "darkseagreen4"
+      , pHigh = zenburnRed
+      , pFont = "TX-02 Regular 9"
+      , pBorder = "#000000"
+      , pForeground = zenburnFg
+      , pBackground = "#000000"
+      , pAlpha = 255
+      , pIconRoot = dataDir ++ "/icons/dark"
+      }
 
 baseConfig :: Palette -> Config
 baseConfig p =
@@ -137,10 +86,6 @@ baseConfig p =
 (<~>) :: Palette -> [String] -> [String]
 (<~>) p args =
   args ++ ["--low", pLow p, "--normal", pNormal p, "--high", pHigh p]
-
-(>~<) :: Palette -> [String] -> [String]
-(>~<) p args =
-  args ++ ["--low", pHigh p, "--normal", pNormal p, "--high", pLow p]
 
 mkArgs :: Palette -> [String] -> [String] -> [String]
 mkArgs p args extra = concat [p <~> args, ["--"], extra]
