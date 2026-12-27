@@ -17,6 +17,7 @@ config p =
     , persistent = False
     , commands =
         [ Run $ XPropertyLog "_XMONAD_LOG_1"
+        , Run $ XPropertyLog "_XMONAD_WINDOWS"
         , Run $ cpuBars p
         , Run memory
         , Run swapMem
@@ -31,7 +32,8 @@ config p =
     , alignSep = "}{"
     , template =
         "<hspace=5/>%_XMONAD_LOG_1% - %multicpu% %memory% %swap% %dynnetwork%"
-          ++ "}%notifications%{"
+          ++ "<hspace=20/>%_XMONAD_WINDOWS%"
+          ++ "}{%notifications%"
           ++ " %KBOS% <fc=#FFFFCC>%date%</fc> %batt0%"
     }
 
