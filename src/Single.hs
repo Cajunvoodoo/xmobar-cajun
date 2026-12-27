@@ -45,7 +45,6 @@ config p =
     -- right_padding = num_icons * icon_size
     -- right_padding = 12 * 23 = 276
     -- Example: position = TopP 0 276
-    -- , font = "xft:monospace-8"
     , font = "TX-02 Regular 9"
     -- , additionalFonts = ["Hack, Noto Color Emoji Regular 9, Light 9"]
     , bgColor = "#000000"
@@ -61,7 +60,7 @@ config p =
     , commands = [
         Run $ XPropertyLog "_XMONAD_LOG_1"
       , Run $ cpuBars p
-      , Run $ weather  "KBOS" p
+      , Run $ weather "KBOS" p
       , Run $ batt p
       , Run memory
       , Run swapMem
