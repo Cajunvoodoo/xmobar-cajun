@@ -298,7 +298,7 @@ batt p =
     , "-H" -- high threshold
     , "90"
     , "-p"
-    , "2"
+    , "3"
     , "--low"
     , pHigh p
     , "--normal"
@@ -346,7 +346,7 @@ iconBatt p =
     , "-H"
     , "90"
     , "-p"
-    , "2"
+    , "3"
     , "-W"
     , "0"
     , "-f"
@@ -563,7 +563,7 @@ swapMem =
     [ "-t"
     , "Swap: <usedratio>%"
     , "-p"
-    , "2"
+    , "3"
     -- , "-W"
     -- , "2"
     , "-m"
