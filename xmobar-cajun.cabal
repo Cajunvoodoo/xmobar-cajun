@@ -14,12 +14,15 @@ library
     Bottom
     Config
     Monitors
+    Notifications
 
   build-depends:
       aeson
     , async         >=2.2.0
     , base          >=4.7   && <5
     , bytestring
+    , containers
+    , dbus
     , hinotify
     , http-conduit
     , stm           >=2.5

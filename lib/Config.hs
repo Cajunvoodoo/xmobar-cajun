@@ -6,8 +6,11 @@ module Config
   , (>~<)
   , mkArgs
   , defaultHeight
+  , Font (..)
+  , fontIndex
   , fc
   , fn
+  , fnt
   , fni
   )
 where
@@ -37,6 +40,20 @@ data Palette = Palette
 fc color thing = "<fc=" ++ color ++ ">" ++ thing ++ "</fc>"
 fn n thing = "<fn=" ++ show n ++ ">" ++ thing ++ "</fn>"
 fni = fn 6
+
+data Font = FontAwesome | WeatherIcons | FontAwesomeBrands
+  deriving (Show, Eq, Enum, Bounded)
+
+fontName :: Font -> String
+fontName FontAwesome = "FontAwesome 9"
+fontName WeatherIcons = "Weather Icons 10"
+fontName FontAwesomeBrands = "Font Awesome 7 Brands 9"
+
+fontIndex :: Font -> Int
+fontIndex f = fromEnum f + 1
+
+fnt :: Font -> String -> String
+fnt = fn . fontIndex
 
 lightTheme :: IO Bool
 lightTheme = fmap (== Just "light") (lookupEnv "JAO_COLOR_SCHEME")
@@ -103,7 +120,7 @@ baseConfig p =
     , borderColor = pBorder p
     , fgColor = pForeground p
     , bgColor = pBackground p
-    , additionalFonts = ["FontAwesome 9", "Weather Icons 10"]
+    , additionalFonts = map fontName [minBound ..]
     , textOffsets = [0, -2]
     , border = NoBorder
     , alpha = pAlpha p

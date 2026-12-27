@@ -1,5 +1,6 @@
 import Config
 import Monitors
+import Notifications
 import Xmobar
 
 topProcL :: Palette -> Bool -> Monitors
@@ -69,10 +70,11 @@ config p =
       -- , Run $ Com "getMasterVolume" [] "volumelevel" 10
       , Run $ masterAlsa p
       , Run StdinReader
+      , Run $ Notifications "#000000" (pHigh p)
     ]
     , sepChar = "%"
     , alignSep = "}{"
-    , template = "<hspace=5/>%_XMONAD_LOG_1% - %multicpu% %memory% %swap% %dynnetwork%}{ %KBOS% <fc=#FFFFCC>%date%</fc> %batt0%"
+    , template = "<hspace=5/>%_XMONAD_LOG_1% - %multicpu% %memory% %swap% %dynnetwork%}%notifications%{ %KBOS% <fc=#FFFFCC>%date%</fc> %batt0%"
     }
     -- { position = TopSize C 100 24
     -- , bgColor = if pIsLight p then "#f0f0f0" else "black"
