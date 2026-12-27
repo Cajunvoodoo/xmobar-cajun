@@ -254,7 +254,6 @@ weather' tmp st p =
       "-t", tmp,
       "-L", "32",
       "-H", "80",
-      "-T", "20",
       "--low", lowThresColor,
       "--normal", pNormal p,
       "--high", pHigh p,
