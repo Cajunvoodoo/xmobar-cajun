@@ -5,11 +5,20 @@ module AutoWeather (AutoWeather (..)) where
 
 import Control.Concurrent (threadDelay)
 import Control.Exception (SomeException, bracket, try)
+import Control.Monad.IO.Class (MonadIO, liftIO)
 import DBus
 import DBus.Client
 import Data.FileEmbed (embedFile)
 import Data.List (sortOn)
 import Data.Maybe (listToMaybe, mapMaybe)
+import Data.Time
+  ( NominalDiffTime
+  , UTCTime
+  , defaultTimeLocale
+  , diffUTCTime
+  , getCurrentTime
+  , parseTimeM
+  )
 import Data.Word (Word32)
 import System.IO (hPutStrLn, stderr)
 import Text.Printf (printf)
@@ -20,13 +29,16 @@ import Xmobar.Plugins.Monitors.Common
   , io
   , parseOptsWith
   , runM
+  , runP
   )
 import Xmobar.Plugins.Monitors.Weather
-  ( defaultOpts
+  ( WeatherInfo (..)
+  , defaultOpts
+  , formatWeather
+  , getData
   , options
-  , runWeather
+  , parseData
   , weatherConfig
-  , weatherReady
   )
 
 import qualified Data.ByteString.Char8 as B
@@ -64,7 +76,7 @@ instance Exec AutoWeather where
     runM
       args
       weatherConfig
-      (\_ -> pickStation fallback >>= \st -> runWeather sks opts [st])
+      (\_ -> pickReport fallback >>= formatWeather opts sks)
       r
       cb
 
@@ -76,55 +88,81 @@ locationPollDelay = 500000
 locationPollAttempts :: Int
 locationPollAttempts = 60
 
+-- | Maximum age of an observation. Stations exceeding this limit are skipped.
+maxReportAge :: NominalDiffTime
+maxReportAge = 3 * 60 * 60
+
 -- | Helper to log a message to stderr.
 logMsg :: String -> IO ()
 logMsg = hPutStrLn stderr . ("autoweather: " ++)
 
--- | Pick the closest weather station, using the fallback if it fails.
-pickStation :: Station -> Monitor Station
-pickStation fallback = do
+-- | Get the report of the closest weather station with a fresh report, using
+-- the fallback station if none is found.
+pickReport :: Station -> Monitor [WeatherInfo]
+pickReport fallback = do
   loc <- io (try locate :: IO (Either SomeException Coord))
   case loc of
     Left e -> do
       io $ logMsg ("location failed, using " ++ fallback ++ ": " ++ show e)
-      pure fallback
+      fetchReport fallback
     Right here -> do
       found <-
-        firstReady
-          here
-          (take 10 (sortOn (distanceKm here . wsCoord) stations))
+        io $ firstFresh here
+            (take 10 (sortOn (distanceKm here . wsCoord) stations))
       case found of
-        Just station -> do
+        Just (station, report) -> do
           io $
-            logMsg
-              ( printf
-                  "selected %s (%.1f km) for %.4f,%.4f"
+            logMsg ( printf "selected %s (%.1f km) for %.4f,%.4f"
                   (wsCode station)
                   (distanceKm here (wsCoord station))
                   (cLat here)
                   (cLon here)
               )
-          pure (wsCode station)
+          pure report
         Nothing -> do
           io $ logMsg ("no working station nearby, using " ++ fallback)
-          pure fallback
+          fetchReport fallback
 
--- | Find the first station that provides a response.
-firstReady :: Coord -> [WeatherStation] -> Monitor (Maybe WeatherStation)
-firstReady _ [] = pure Nothing
-firstReady here (station : rest) = do
-  ok <- weatherReady [wsCode station]
-  if ok
-    then pure (Just station)
-    else do
-      io $
-        logMsg
-          ( printf
-              "skipped %s (%.1f km)"
-              (wsCode station)
-              (distanceKm here (wsCoord station))
-          )
-      firstReady here rest
+-- | Find the first station whose report parses and is recent enough.
+firstFresh
+  :: Coord -> [WeatherStation] -> IO (Maybe (WeatherStation, [WeatherInfo]))
+firstFresh _ [] = pure Nothing
+firstFresh here (station : rest) = do
+  report <- fetchReport (wsCode station)
+  now <- getCurrentTime
+  case checkReport now report of
+    Right () -> pure (Just (station, report))
+    Left reason -> do
+      logMsg ( printf "skipped %s (%.1f km): %s"
+            (wsCode station)
+            (distanceKm here (wsCoord station))
+            reason
+        )
+      firstFresh here rest
+
+-- | Download and parse a station's report.
+fetchReport :: (MonadIO m) => Station -> m [WeatherInfo]
+fetchReport station = liftIO (getData station >>= runP parseData)
+
+-- | Check that a report parsed and that its observation is recent.
+checkReport :: UTCTime -> [WeatherInfo] -> Either String ()
+checkReport now [wi] = case observedAt wi of
+  Nothing -> Left ("unreadable observation time " ++ stamp)
+  Just t
+    | diffUTCTime now t > maxReportAge -> Left ("observation from " ++ stamp)
+    | otherwise -> Right ()
+ where
+  stamp = year wi ++ "." ++ month wi ++ "." ++ day wi ++ " " ++ hour wi
+checkReport _ _ = Left "unparseable report"
+
+-- | The time of a report's observation, in UTC.
+observedAt :: WeatherInfo -> Maybe UTCTime
+observedAt wi =
+  parseTimeM
+    True
+    defaultTimeLocale
+    "%Y %m %d %H:%M"
+    (unwords [year wi, month wi, day wi, hour wi])
 
 -- | Get the current location from the GeoClue2 dbus server.
 locate :: IO Coord

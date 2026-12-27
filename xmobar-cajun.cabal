@@ -28,6 +28,7 @@ library
     , dbus
     , file-embed
     , stm         >=2.5
+    , time
     , xmobar
 
   default-language: Haskell2010
