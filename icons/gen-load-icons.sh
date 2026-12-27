@@ -9,7 +9,7 @@ use POSIX;
 my $iwidth = 8;
 my $iheight = 24;
 my $pixels_per = 2;
-my $color_bg = "white";
+my $color_bg = "#000000";
 # my $color_fg = "darkseagreen";
 my $color_fg = "grey90";
 
