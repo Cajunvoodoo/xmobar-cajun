@@ -11,6 +11,7 @@ where
 
 import Xmobar (Monitors (..), Station)
 
+import AutoWeather
 import Config
 
 cpuBars :: Palette -> Monitors
@@ -168,10 +169,9 @@ batt p =
     "batt0"
 
 -- https://erikflowers.github.io/weather-icons/
-weather :: Station -> Palette -> Monitors
-weather st p =
-  WeatherX
-    st
+weather :: Station -> Palette -> AutoWeather
+weather fallback p =
+  AutoWeather
     [ ("", "\xf054")
     , ("clear", "\xf00d")
     , ("sunny", "\xf00d")
@@ -210,5 +210,6 @@ weather st p =
     , ""
     ]
     18000
+    fallback
  where
   lowThresColor = "#5D93A7" -- muted cool blue

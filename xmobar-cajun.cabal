@@ -6,12 +6,16 @@ copyright:          2018, 2019, 2020, 2022, 2023 Jose A Ortega Ruiz
 license:            GPL-3
 build-type:         Simple
 cabal-version:      >=1.10
-extra-source-files: readme.md
+extra-source-files:
+  readme.md
+  data/nsd_cccc.txt
+
 data-files:         icons/dark/*.xpm
 
 library
   hs-source-dirs:   lib
   exposed-modules:
+    AutoWeather
     Config
     Monitors
     Notifications
@@ -19,8 +23,10 @@ library
   other-modules:    Paths_xmobar_cajun
   build-depends:
       base        >=4.7 && <5
+    , bytestring
     , containers
     , dbus
+    , file-embed
     , stm         >=2.5
     , xmobar
 

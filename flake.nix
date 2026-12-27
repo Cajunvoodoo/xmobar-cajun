@@ -44,6 +44,7 @@
                 (fileFilter (file: file.hasExt "cabal") dir)
                 (fileFilter (file: file.hasExt "md") dir)
                 (fileFilter (file: file.hasExt "xpm") dir)
+                (fileFilter (file: file.hasExt "txt") dir)
                 (fileFilter (file: file.name == "LICENSE") dir)
               ]);
         };
@@ -53,6 +54,15 @@
             pkgs.haskellPackages.override {
               overrides = final: prev: {
                 ${pname} = final.callCabal2nix pname (hsSrc ./.) {};
+                # Patch for xmobar to expose the Weather module. This is needed
+                # for a cleaner AutoWeather implementation.
+                xmobar = pkgs.haskell.lib.overrideCabal prev.xmobar (drv: {
+                  postPatch =
+                    (drv.postPatch or "")
+                    + ''
+                      sed -i 's/other-modules: Xmobar.Plugins.Monitors.Weather/exposed-modules: Xmobar.Plugins.Monitors.Weather/' xmobar.cabal
+                    '';
+                });
               };
             }
           else pkgs.haskellPackages;
