@@ -23,7 +23,7 @@ config p =
         , Run swapMem
         , Run $ dynNetwork p
         , Run $ Notifications "#000000" (pHigh p)
-        , Run $ weather "KBOS" p
+        , Run $ weather "KBOS"
         , Run $ Date "%a %b %_d %k:%M" "date" 10
         , Run $ batt p
         , Run $ masterAlsa p

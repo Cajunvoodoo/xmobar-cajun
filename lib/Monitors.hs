@@ -169,47 +169,49 @@ batt p =
     "batt0"
 
 -- https://erikflowers.github.io/weather-icons/
-weather :: Station -> Palette -> AutoWeather
-weather fallback p =
+weather :: Station -> AutoWeather
+weather fallback =
   AutoWeather
-    [ ("", "\xf054")
-    , ("clear", "\xf00d")
-    , ("sunny", "\xf00d")
-    , ("fair", "\xf00d")
-    , ("mostly clear", "\xf00c")
-    , ("mostly sunny", "\xf00c")
-    , ("partly sunny", "\xf00c")
-    , ("obscured", "\xf063")
-    , ("fog", "\xf014")
-    , ("foggy", "\xf014")
-    , ("cloudy", "\xf041")
-    , ("overcast", "\xf041")
-    , ("partly cloudy", "\xf083")
-    , ("mostly cloudy", "\xf013")
-    , ("considerable cloudiness", "\xf002")
-    , ("light rain", "\xf01c")
-    , ("rain", "\xf019")
-    , ("ice crystals", "\xf077")
-    , ("light snow", "\xf01b")
-    , ("snow", "\xf01b")
-    ]
+    skyConditions
+    temperatureColors
     [ "-t"
     , fnt WeatherIcons "<skyConditionS>" ++ " <tempF>°F <windMph>MPH <weather>"
-    , "-L" -- low threshold
-    , "32"
-    , "-H" -- high threshold
-    , "80"
-    , "--low"
-    , lowThresColor
-    , "--normal"
-    , pNormal p
-    , "--high"
-    , pHigh p
     , "--"
     , "-w"
     , ""
     ]
     18000
     fallback
- where
-  lowThresColor = "#5D93A7" -- muted cool blue
+
+skyConditions :: [SkyCondition]
+skyConditions =
+  [ SkyCondition "" "\xf054" "\xf054"
+  , SkyCondition "clear" "\xf00d" "\xf02e"
+  , SkyCondition "sunny" "\xf00d" "\xf02e"
+  , SkyCondition "fair" "\xf00d" "\xf02e"
+  , SkyCondition "mostly clear" "\xf00c" "\xf083"
+  , SkyCondition "mostly sunny" "\xf00c" "\xf083"
+  , SkyCondition "partly sunny" "\xf00c" "\xf083"
+  , SkyCondition "obscured" "\xf063" "\xf063"
+  , SkyCondition "fog" "\xf014" "\xf04a"
+  , SkyCondition "foggy" "\xf014" "\xf04a"
+  , SkyCondition "cloudy" "\xf041" "\xf041"
+  , SkyCondition "overcast" "\xf041" "\xf041"
+  , SkyCondition "partly cloudy" "\xf083" "\xf031"
+  , SkyCondition "mostly cloudy" "\xf013" "\xf013"
+  , SkyCondition "considerable cloudiness" "\xf002" "\xf031"
+  , SkyCondition "light rain" "\xf01c" "\xf039"
+  , SkyCondition "rain" "\xf019" "\xf036"
+  , SkyCondition "ice crystals" "\xf077" "\xf077"
+  , SkyCondition "light snow" "\xf01b" "\xf038"
+  , SkyCondition "snow" "\xf01b" "\xf038"
+  ]
+
+temperatureColors :: [TemperatureColor]
+temperatureColors =
+  [ TemperatureColor 0 "#b3e5fc" -- light icy blue
+  , TemperatureColor 32 "#4fa3e0" -- cold blue
+  , TemperatureColor 65 "#e6e6e6" -- mild, near white
+  , TemperatureColor 80 "#ffb74d" -- warm orange
+  , TemperatureColor 95 "#ff5a4f" -- hot red
+  ]
