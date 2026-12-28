@@ -55,6 +55,9 @@ import Xmobar.Plugins.Monitors.Weather
 
 import qualified Data.ByteString.Char8 as B
 
+-- WARNING: A lot of this is slop. Don't expect anything good here. Do not
+-- expect it to work perfectly, and do not expect the cleanest solutions.
+
 -- | A latitude and longitude, in decimal degrees.
 data Coord = Coord
   { cLat :: Double
