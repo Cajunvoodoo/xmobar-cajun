@@ -34,7 +34,7 @@ config p =
         "<hspace=5/>%_XMONAD_LOG_1% - %multicpu% %memory% %swap% %dynnetwork%"
           ++ "<hspace=20/>%_XMONAD_WINDOWS%"
           ++ "}{%notifications%"
-          ++ " %weather% <fc=#FFFFCC>%date%</fc> %batt0%"
+          ++ " %weather% <fc=#FFFFCC>%date%</fc> %batt0%<hspace=5/>"
     }
 
 main :: IO ()
