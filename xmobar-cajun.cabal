@@ -18,6 +18,7 @@ library
     AutoWeather
     Config
     Monitors
+    Music
     Notifications
 
   other-modules:    Paths_xmobar_cajun

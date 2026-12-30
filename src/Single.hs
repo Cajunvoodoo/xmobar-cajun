@@ -2,6 +2,7 @@ import Xmobar
 
 import Config
 import Monitors
+import Music
 import Notifications
 
 config :: Palette -> Config
@@ -23,6 +24,7 @@ config p =
         , Run swapMem
         , Run $ dynNetwork p
         , Run $ Notifications "#000000" (pHigh p)
+        , Run $ music p "spotify"
         , Run $ weather "KBOS"
         , Run $ Date "%a %b %_d %k:%M" "date" 10
         , Run $ batt p
@@ -33,7 +35,7 @@ config p =
     , template =
         "<hspace=5/>%_XMONAD_LOG_1% - %multicpu% %memory% %swap% %dynnetwork%"
           ++ "<hspace=20/>%_XMONAD_WINDOWS%"
-          ++ "}{%notifications%"
+          ++ "}{%notifications%%music%"
           ++ " %weather% <fc=#FFFFCC>%date%</fc> %batt0%<hspace=5/>"
     }
 
