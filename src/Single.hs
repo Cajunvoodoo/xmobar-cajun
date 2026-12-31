@@ -1,6 +1,7 @@
 import Xmobar
 
 import Config
+import Headphones
 import Monitors
 import Music
 import Notifications
@@ -25,6 +26,7 @@ config p =
         , Run $ dynNetwork p
         , Run $ Notifications "#000000" (pHigh p)
         , Run $ music p "spotify"
+        , Run $ headphones p
         , Run $ weather "KBOS"
         , Run $ Date "%a %b %_d %k:%M" "date" 10
         , Run $ batt p
@@ -35,7 +37,7 @@ config p =
     , template =
         "<hspace=5/>%_XMONAD_LOG_1% - %multicpu% %memory% %swap% %dynnetwork%"
           ++ "<hspace=20/>%_XMONAD_WINDOWS%"
-          ++ "}{%notifications%%music%"
+          ++ "}{%notifications%%music%%headphones%"
           ++ " %weather% <fc=#FFFFCC>%date%</fc> %batt0%<hspace=5/>"
     }
 

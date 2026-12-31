@@ -17,6 +17,7 @@ library
   exposed-modules:
     AutoWeather
     Config
+    Headphones
     Monitors
     Music
     Notifications
